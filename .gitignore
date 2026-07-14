@@ -9,9 +9,10 @@ dist/
 build/
 
 # SQLite database files
-data/*.db
-data/*.db-journal
-data/*.db-wal
+**/*.db
+**/*.db-journal
+**/*.db-wal
+**/*.db-shm
 
 # OS
 .DS_Store
