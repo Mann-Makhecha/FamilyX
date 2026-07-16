@@ -49,7 +49,7 @@ interface FamilyXApi {
 object ApiClient {
     // Note: change this to your actual server IP/domain when deploying.
     // Use 10.0.2.2 for Android emulator testing against localhost.
-    private const val BASE_URL = "http://10.232.68.52:3000"
+    private const val BASE_URL = "https://mic-canberra-twist-portfolio.trycloudflare.com"
 
     val api: FamilyXApi by lazy {
         Retrofit.Builder()
