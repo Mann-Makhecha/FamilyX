@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FamilyX</string>
+    <string name="device_admin_label">FamilyX Security</string>
+    <string name="device_admin_description">Required to prevent accidental uninstallation of the FamilyX app.</string>
+</resources>

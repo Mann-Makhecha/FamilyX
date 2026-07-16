@@ -1,42 +1,57 @@
 /**
- * Firebase Cloud Messaging service.
- * 
- * Stub implementation — logs to console in development.
- * Replace with actual FCM HTTP v1 API calls when FCM_SERVER_KEY is configured.
- * 
- * FCM HTTP v1 API: POST https://fcm.googleapis.com/v1/projects/{project}/messages:send
- * Legacy API: POST https://fcm.googleapis.com/fcm/send
+ * Firebase Cloud Messaging service using Firebase Admin SDK (HTTP v1).
  */
+const admin = require('firebase-admin');
+const path = require('path');
+const fs = require('fs');
 
-const FCM_SERVER_KEY = process.env.FCM_SERVER_KEY;
+let initialized = false;
+
+function initFirebase() {
+  if (initialized) return;
+
+  const serviceAccountPath = path.join(process.cwd(), 'service-account.json');
+  if (fs.existsSync(serviceAccountPath)) {
+    try {
+      const serviceAccount = require(serviceAccountPath);
+      admin.initializeApp({
+        credential: admin.credential.cert(serviceAccount)
+      });
+      initialized = true;
+      console.log('[FCM] Firebase Admin SDK initialized successfully.');
+    } catch (e) {
+      console.error('[FCM] Error initializing Firebase Admin SDK:', e);
+    }
+  } else {
+    console.warn('[FCM] Warning: service-account.json not found in backend directory. Push notifications will be stubbed.');
+  }
+}
+
+// Call once on startup
+initFirebase();
 
 async function sendFCM(fcmToken, data) {
-  if (!FCM_SERVER_KEY || FCM_SERVER_KEY === 'your-fcm-server-key-here') {
+  if (!initialized || fcmToken === 'dummy_fcm_token') {
     console.log('[FCM STUB] Would send to token:', fcmToken.substring(0, 20) + '...');
     console.log('[FCM STUB] Data:', JSON.stringify(data));
     return { success: true, stub: true };
   }
 
-  // Real FCM send using Legacy HTTP API
-  const response = await fetch('https://fcm.googleapis.com/fcm/send', {
-    method: 'POST',
-    headers: {
-      'Authorization': `key=${FCM_SERVER_KEY}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      to: fcmToken,
-      priority: 'high',
-      data: data
-    })
-  });
+  // Real FCM send using Admin SDK (HTTP v1)
+  const message = {
+    token: fcmToken,
+    data: data, // Must be string values only
+    android: {
+      priority: 'high'
+    }
+  };
 
-  if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`FCM send failed: ${response.status} ${body}`);
+  try {
+    const response = await admin.messaging().send(message);
+    return { success: true, response };
+  } catch (error) {
+    throw new Error(`FCM send failed: ${error.message}`);
   }
-
-  return response.json();
 }
 
 module.exports = { sendFCM };

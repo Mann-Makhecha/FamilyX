@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FamilyX — Admin Panel</title>
+  <meta name="description" content="FamilyX family location tracker admin panel">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Login Screen -->
+  <div id="login-screen" class="screen active">
+    <div class="login-container">
+      <div class="login-logo">
+        <div class="logo-icon">📍</div>
+        <h1>FamilyX</h1>
+        <p class="login-subtitle">Family Location Tracker</p>
+      </div>
+      <form id="login-form">
+        <div id="setup-notice" class="notice hidden">
+          <p>Welcome! Create your admin account to get started.</p>
+        </div>
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" placeholder="admin@example.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" id="login-btn" class="btn btn-primary btn-full">Sign In</button>
+        <div id="login-error" class="error-msg hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app-screen" class="screen">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-logo">📍</span>
+        <span class="topbar-title">FamilyX</span>
+      </div>
+      <div class="topbar-right">
+        <span id="admin-email" class="topbar-user"></span>
+        <button id="logout-btn" class="btn btn-sm btn-ghost">Logout</button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+      <!-- Sidebar -->
+      <nav class="sidebar">
+        <button class="nav-item active" data-tab="devices">
+          <span class="nav-icon">📱</span>
+          <span class="nav-label">Devices</span>
+        </button>
+        <button class="nav-item" data-tab="alerts">
+          <span class="nav-icon">🔔</span>
+          <span class="nav-label">Alerts</span>
+          <span id="alert-badge" class="badge hidden">0</span>
+        </button>
+        <button class="nav-item" data-tab="map">
+          <span class="nav-icon">🗺️</span>
+          <span class="nav-label">Map</span>
+        </button>
+      </nav>
+
+      <!-- Content Area -->
+      <main class="content">
+        <!-- Devices Tab -->
+        <section id="tab-devices" class="tab-panel active">
+          <div class="panel-header">
+            <h2>Devices</h2>
+            <button id="add-device-btn" class="btn btn-primary btn-sm">+ Add Device</button>
+          </div>
+          <div id="device-list" class="card-grid">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- Alerts Tab -->
+        <section id="tab-alerts" class="tab-panel">
+          <div class="panel-header">
+            <h2>Alerts</h2>
+            <div class="filter-bar">
+              <select id="alert-filter">
+                <option value="unacknowledged">Unacknowledged</option>
+                <option value="all">All</option>
+                <option value="acknowledged">Acknowledged</option>
+              </select>
+            </div>
+          </div>
+          <div id="alert-list" class="alert-feed">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- Map Tab -->
+        <section id="tab-map" class="tab-panel">
+          <div id="map-container">
+            <div id="map"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Add Device Modal -->
+    <div id="add-device-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Add New Device</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div id="add-device-step1">
+          <form id="add-device-form">
+            <div class="form-group">
+              <label for="device-name">Device Name</label>
+              <input type="text" id="device-name" placeholder="Emma's Phone" required>
+            </div>
+            <div class="form-group">
+              <label for="device-label">Owner Label</label>
+              <input type="text" id="device-label" placeholder="Emma">
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Create Device</button>
+          </form>
+        </div>
+        <div id="add-device-step2" class="hidden">
+          <p style="text-align:center">Pairing Code generated successfully.</p>
+          <div class="pairing-code" id="pairing-code"></div>
+          <div id="qrcode-container" style="display:flex; justify-content:center; margin: 15px 0;"></div>
+          <p style="color:var(--text-muted); font-size:13px; text-align:center">Scan this QR code or enter the code manually in the FamilyX app.</p>
+          <div class="form-actions" style="margin-top:20px; justify-content:center">
+            <button type="button" class="btn" id="pairing-done-btn">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Device Modal -->
+    <div id="delete-device-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Remove Device</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <p>Remove <strong id="delete-device-name"></strong>? This cannot be undone.</p>
+        <form id="delete-device-form">
+          <div class="form-group">
+            <label for="delete-confirm-password">Confirm your password</label>
+            <input type="password" id="delete-confirm-password" required>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost modal-cancel">Cancel</button>
+            <button type="submit" class="btn btn-danger">Remove Device</button>
+          </div>
+          <div id="delete-error" class="error-msg hidden"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Location Detail Modal -->
+    <div id="location-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content modal-wide">
+        <div class="modal-header">
+          <h3 id="location-modal-title">Device Location</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div id="location-map" style="height: 400px; border-radius: 8px;"></div>
+        <div id="location-details" class="location-details"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

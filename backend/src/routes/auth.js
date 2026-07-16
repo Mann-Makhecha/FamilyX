@@ -66,4 +66,10 @@ router.post('/setup', (req, res) => {
   });
 });
 
+// GET /auth/check-setup — returns true if setup is required
+router.get('/check-setup', (req, res) => {
+  const existingUsers = db.prepare('SELECT COUNT(*) as count FROM users').get();
+  res.json({ setupRequired: existingUsers.count === 0 });
+});
+
 module.exports = router;

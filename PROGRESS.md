@@ -34,26 +34,29 @@ Backend fully implemented and tested. All endpoints working: auth (setup/login/l
 - [x] FCM service — stub mode for dev, real FCM when key configured
 - [x] Rate limiting — 60/min general, 30/min for alerts and locations separately
 - [x] Integration tests — 22 tests covering full flow, all passing
+- [x] Admin panel: HTML structure & dark mode CSS design system
+- [x] Admin panel: API client (`api.js`) for JWT handling and backend communication
+- [x] Admin panel: UI logic (`app.js`) for login/setup, device rendering, alert polling, map markers
+- [x] Admin panel: Backend updated to serve static files on root URL
+- [x] Docker setup (Dockerfile, docker-compose)
 
 ## In Progress
 - (nothing actively in progress)
 
 ## Next Up (backlog, in priority order)
-- [ ] Admin panel: Login page
-- [ ] Admin panel: Device list view
-- [ ] Admin panel: Map view (Leaflet.js)
-- [ ] Admin panel: Alert feed (SOS + tamper)
-- [ ] Admin panel: Add/remove device flow
-- [ ] Android app: Basic structure + FCM receiver
-- [ ] Android app: Location provider (on-demand GPS fix)
-- [ ] Android app: SOS button
-- [ ] Android app: Device Admin setup + tamper detection
-- [ ] Android app: Pairing flow (scan QR/enter code)
-- [ ] Docker setup (Dockerfile, docker-compose)
+- [x] Android app: Basic structure + FCM receiver
+- [x] Android app: Location provider (on-demand GPS fix)
+- [x] Android app: SOS button
+- [x] Android app: Device Admin setup + tamper detection
+- [x] Android app: Pairing flow (scan QR/enter code)
+
+## Next Up (backlog, in priority order)
+- [ ] Test the Android app on a physical device using Android Studio to confirm FCM wakes the app and Location is sent successfully.
 
 ## Known Issues / Things to Revisit
 - JWT logout is client-side only (token discard). Server-side blacklist can be added later if needed.
 - FCM uses Legacy HTTP API. Should migrate to FCM HTTP v1 API before Legacy deprecation.
+- The Android app needs to be compiled and installed using Android Studio. Device Admin and Background Location permissions may vary in reliability across Android versions (e.g., Doze mode).
 
 ## Environment & Config Notes
 - Backend port: 3000 (configurable via PORT env var)

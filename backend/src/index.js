@@ -1,6 +1,7 @@
 require('dotenv').config();
 
 const express = require('express');
+const path = require('path');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
@@ -16,8 +17,19 @@ const alertRoutes = require('./routes/alerts');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Security headers
-app.use(helmet());
+// Security headers — loosened CSP for Leaflet CDN + OpenStreetMap tiles
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "https://unpkg.com", "https://cdnjs.cloudflare.com"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://unpkg.com", "https://fonts.googleapis.com"],
+      fontSrc: ["'self'", "https://fonts.gstatic.com"],
+      imgSrc: ["'self'", "data:", "https://*.tile.openstreetmap.org"],
+      connectSrc: ["'self'"],
+    }
+  }
+}));
 
 // CORS — admin panel calls from different origin in dev
 app.use(cors());
@@ -68,9 +80,16 @@ app.use('/api/devices', deviceRoutes);
 app.use('/api/locations', locationPostLimiter, locationRoutes);
 app.use('/api/alerts', alertPostLimiter, alertRoutes);
 
-// 404 handler
-app.use((req, res) => {
-  res.status(404).json({ error: 'Not found' });
+// Serve admin panel static files
+const adminPath = path.join(__dirname, '..', '..', 'admin-panel');
+app.use(express.static(adminPath));
+
+// SPA fallback — serve index.html for non-API routes
+app.get('*', (req, res) => {
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  res.sendFile(path.join(adminPath, 'index.html'));
 });
 
 // Error handler

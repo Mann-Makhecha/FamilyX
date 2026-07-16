@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies>
+        <!-- We don't actually need to enforce passwords or wipe data. 
+             We just need ANY policy to register as a device admin 
+             so that we can get the uninstall protection.
+             Limit password is the most benign one that usually works. -->
+        <limit-password />
+    </uses-policies>
+</device-admin>

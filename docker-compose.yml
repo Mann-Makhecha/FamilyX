@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  familyx-backend:
+    build: .
+    container_name: familyx-backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - familyx-data:/usr/src/app/backend/data
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      # - JWT_SECRET=change_this_to_a_random_string_in_production
+      # - FCM_SERVER_KEY=your_firebase_legacy_server_key_here
+
+volumes:
+  familyx-data:
